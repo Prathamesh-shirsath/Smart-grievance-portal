@@ -30,9 +30,9 @@ export default function Navbar() {
           
         </div>
 
-        <button className="bg-primary hover:bg-blue-700 transition-all duration-300 text-white px-5 py-3 rounded-2xl shadow-lg">
+        {/*<button className="bg-primary hover:bg-blue-700 transition-all duration-300 text-white px-5 py-3 rounded-2xl shadow-lg">
           + List Complaint
-        </button>
+        </button>*/}
 
 
         <Link
