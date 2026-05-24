@@ -163,30 +163,51 @@ export const updateComplaintStatus =
 // MARK SOLVED
 // =======================
 
+
+
+
+
 export const markComplaintSolved =
-  async (id) => {
-    try {
-      const complaintRef =
-        doc(
-          db,
-          "complaints",
-          id
-        );
+    async (
+        id,
+        remark
+    ) => {
+        try {
+            const complaintRef =
+                doc(
+                    db,
+                    "complaints",
+                    id
+                );
 
-      await updateDoc(
-        complaintRef,
-        {
-          status:
-            "Solved",
+            await updateDoc(
+                complaintRef,
+                {
+                    status:
+                        "Solved",
 
-          solvedAt:
-            Timestamp.now(),
+                    adminRemark:
+                        remark,
+
+                    solvedAt:
+                        Timestamp.now(),
+                }
+            );
+
+            console.log(
+                "Solved Successfully"
+            );
+
+            return true;
+        } catch (error) {
+            console.error(
+                "Solve Error:",
+                error
+            );
+
+            throw error;
         }
-      );
-    } catch (error) {
-      throw error;
-    }
-  };
+    };
 
 // =======================
 // TRACK TICKET

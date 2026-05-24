@@ -239,6 +239,20 @@ export default function TrackComplaint() {
                       complaint.status
                     }
                   />
+                  {complaint.adminRemark && (
+                    <div className="md:col-span-2 bg-green-50 border border-green-200 rounded-3xl p-6">
+
+                      <h3 className="font-bold text-green-700 text-lg mb-2">
+                        Admin Remark
+                      </h3>
+
+                      <p className="text-gray-700 leading-7">
+                        {
+                          complaint.adminRemark
+                        }
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Image */}
@@ -360,3 +374,4 @@ function Step({
     </div>
   );
 }
+

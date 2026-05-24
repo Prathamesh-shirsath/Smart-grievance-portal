@@ -1,12 +1,4 @@
 import Navbar from "../../components/common/Navbar";
-import { classifyComplaint } from "../../utils/classifyComplaint";
-
-import { getPriority } from "../../utils/getPriority";
-
-import {
-  predictPriority,
-} from "../../ml/priorityModel";
-
 
 import {
   Upload,
@@ -61,13 +53,14 @@ export default function AddComplaint() {
     "Girls Hostel",
   ];
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]:
-        e.target.value,
-    });
-  };
+  const handleChange =
+    (e) => {
+      setFormData({
+        ...formData,
+        [e.target.name]:
+          e.target.value,
+      });
+    };
 
   const copyTicket =
     async () => {
@@ -80,94 +73,99 @@ export default function AddComplaint() {
       );
     };
 
-  const handleSubmit = async (
-    e
-  ) => {
-    e.preventDefault();
+  const handleSubmit =
+    async (e) => {
+      e.preventDefault();
 
-    if (
-      !formData.title ||
-      !formData.department ||
-      !formData.description
-    ) {
-      toast.error(
-        "Please fill all fields"
-      );
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      // Generate ticket ID
-      const ticketId =
-        generateTicket();
-
-      let imageUrl = "";
-
-      // Upload image
-      if (image) {
-        imageUrl =
-          await uploadImage(
-            image
-          );
+      if (
+        !formData.title ||
+        !formData.department ||
+        !formData.description
+      ) {
+        toast.error(
+          "Please fill all fields"
+        );
+        return;
       }
 
-      // Auto-classify priority level based on text details via Naive Bayes 
-      //const priority = classifyComplaint(formData.description);
+      try {
+        setLoading(true);
 
+        // Generate ticket
+        const ticketId =
+          generateTicket();
 
-      const priority =
-        predictPriority(
-          `${formData.title}
-     ${formData.description}`
+        let imageUrl = "";
+
+        // Upload image
+        if (image) {
+          imageUrl =
+            await uploadImage(
+              image
+            );
+        }
+
+        // Save complaint
+        await submitComplaint({
+          ...formData,
+          ticketId,
+          imageUrl,
+
+          status:
+            "Pending",
+
+          adminRemark:
+            "",
+        });
+
+        // Show success
+        setGeneratedTicket(
+          ticketId
         );
 
+        setShowSuccess(
+          true
+        );
 
-      // Save complaint details to your data service layer
-      await submitComplaint({
-        ...formData,
-        ticketId,
-        imageUrl,
-        priority,
-      });
+        toast.success(
+          "Complaint Submitted Successfully"
+        );
 
-      // Show success modal
-      setGeneratedTicket(
-        ticketId
-      );
+        // Reset form
+        setFormData({
+          title: "",
+          department: "",
+          description:
+            "",
+        });
 
-      setShowSuccess(true);
+        setImage(null);
+        setPreview(
+          null
+        );
+      } catch (error) {
+        console.error(
+          error
+        );
 
-      // Reset form
-      setFormData({
-        title: "",
-        department: "",
-        description: "",
-      });
-
-      setImage(null);
-      setPreview(null);
-    } catch (error) {
-      toast.error(
-        error.message
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+        toast.error(
+          error.message
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
 
   return (
     <div className="bg-background min-h-screen">
 
-      {/* Navbar */}
       <Navbar />
 
       <section className="py-14">
 
         <div className="custom-container max-w-4xl">
 
-          {/* Back Button */}
+          {/* Back */}
           <Link
             to="/"
             className="flex items-center gap-2 text-gray-600 mb-8 hover:text-primary transition"
@@ -191,7 +189,7 @@ export default function AddComplaint() {
           {/* Form Card */}
           <div className="glass-card rounded-[40px] p-10">
 
-            {/* Anonymous Notice */}
+            {/* Notice */}
             <div className="bg-green-50 border border-green-200 rounded-3xl p-5 flex items-center gap-4 mb-10">
 
               <div className="bg-success text-white p-3 rounded-2xl">
@@ -205,12 +203,12 @@ export default function AddComplaint() {
 
                 <p className="text-gray-600 text-sm">
                   Your personal identity
-                  will never be shown to admins.
+                  will never be shown
+                  to admins.
                 </p>
               </div>
             </div>
 
-            {/* Form */}
             <form
               onSubmit={
                 handleSubmit
@@ -220,7 +218,7 @@ export default function AddComplaint() {
 
               {/* Title */}
               <div>
-                <label className="block mb-3 font-medium text-gray-700">
+                <label className="block mb-3 font-medium">
                   Complaint Title
                 </label>
 
@@ -240,7 +238,7 @@ export default function AddComplaint() {
 
               {/* Department */}
               <div>
-                <label className="block mb-3 font-medium text-gray-700">
+                <label className="block mb-3 font-medium">
                   Select Department
                 </label>
 
@@ -259,10 +257,16 @@ export default function AddComplaint() {
                   </option>
 
                   {departments.map(
-                    (dept) => (
+                    (
+                      dept
+                    ) => (
                       <option
-                        key={dept}
-                        value={dept}
+                        key={
+                          dept
+                        }
+                        value={
+                          dept
+                        }
                       >
                         {dept}
                       </option>
@@ -273,7 +277,7 @@ export default function AddComplaint() {
 
               {/* Description */}
               <div>
-                <label className="block mb-3 font-medium text-gray-700">
+                <label className="block mb-3 font-medium">
                   Complaint Description
                 </label>
 
@@ -291,7 +295,7 @@ export default function AddComplaint() {
                 />
               </div>
 
-              {/* Upload Image */}
+              {/* Upload */}
               <div>
 
                 <label className="block mb-3 font-medium">
@@ -357,12 +361,11 @@ export default function AddComplaint() {
                 </label>
               </div>
 
-              {/* Submit Button */}
               <button
                 disabled={
                   loading
                 }
-                className="w-full bg-primary hover:bg-blue-700 text-white py-5 rounded-3xl text-lg font-semibold shadow-xl transition duration-300"
+                className="w-full bg-primary hover:bg-blue-700 text-white py-5 rounded-3xl text-lg font-semibold shadow-xl transition"
               >
                 {loading
                   ? "Submitting..."
@@ -387,7 +390,7 @@ export default function AddComplaint() {
               />
             </div>
 
-            <h2 className="text-3xl font-bold text-gray-900">
+            <h2 className="text-3xl font-bold">
               Complaint Submitted
             </h2>
 
@@ -395,7 +398,6 @@ export default function AddComplaint() {
               Save your ticket ID to track complaint progress.
             </p>
 
-            {/* Ticket Card */}
             <div className="bg-blue-50 border border-blue-200 rounded-[30px] p-6 mt-8">
 
               <p className="text-sm text-gray-500 mb-2">
@@ -403,27 +405,24 @@ export default function AddComplaint() {
               </p>
 
               <h3 className="text-3xl font-bold text-primary">
-                {
-                  generatedTicket
-                }
+                {generatedTicket}
               </h3>
             </div>
 
-            {/* Buttons */}
             <div className="flex gap-3 mt-8">
 
               <button
                 onClick={
                   copyTicket
                 }
-                className="flex-1 bg-primary hover:bg-blue-700 text-white py-4 rounded-2xl transition"
+                className="flex-1 bg-primary text-white py-4 rounded-2xl"
               >
                 Copy Ticket
               </button>
 
               <Link
                 to="/track"
-                className="flex-1 border border-gray-300 py-4 rounded-2xl hover:bg-gray-50 transition"
+                className="flex-1 border border-gray-300 py-4 rounded-2xl text-center"
               >
                 Track
               </Link>
@@ -435,7 +434,7 @@ export default function AddComplaint() {
                   false
                 )
               }
-              className="mt-5 text-gray-500 hover:text-black transition"
+              className="mt-5 text-gray-500"
             >
               Close
             </button>

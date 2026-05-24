@@ -67,9 +67,9 @@ export default function SuperAdminComplaintTable({
                 Department
               </th>
 
-              <th className="p-5 text-left">
+              {/*<th className="p-5 text-left">
                 Priority
-              </th>
+              </th>*/}
 
               <th className="p-5 text-left">
                 Status
@@ -123,7 +123,7 @@ export default function SuperAdminComplaintTable({
                     }
                   </td>
 
-                  <td className="p-5">
+                 {/*} <td className="p-5">
 
                     <span
                       className={`px-4 py-2 rounded-full text-sm ${
@@ -140,7 +140,7 @@ export default function SuperAdminComplaintTable({
                         complaint.priority
                       }
                     </span>
-                  </td>
+                  </td>*/}
 
                   <td className="p-5">
                     {

@@ -77,72 +77,59 @@ export default function SuperAdminDashboard() {
         </div>
         
 
-        <div className="mb-8 grid md:grid-cols-4 gap-5">
+        <div className="grid md:grid-cols-3 gap-6 mb-10">
 
-          <div className="bg-white rounded-[30px] p-6 shadow">
-            <h3 className="text-gray-500">
+          {/* Total Complaints */}
+          <div className="bg-white rounded-[35px] p-8 shadow">
+
+            <h3 className="text-gray-500 text-lg">
               Total Complaints
+              Received
             </h3>
 
-            <h2 className="text-3xl font-bold mt-2">
-              {
-                complaints.length
-              }
-            </h2>
+            <h1 className="text-5xl font-bold mt-4 text-primary">
+              {complaints.length}
+            </h1>
           </div>
 
-          <div className="bg-red-50 rounded-[30px] p-6 shadow">
-            <h3>
-              Urgent
+          {/* Pending */}
+          <div className="bg-white rounded-[35px] p-8 shadow">
+
+            <h3 className="text-gray-500 text-lg">
+              Pending
             </h3>
 
-            <h2 className="text-3xl font-bold">
+            <h1 className="text-5xl font-bold mt-4 text-orange-500">
               {
                 complaints.filter(
                   (
-                    c
+                    complaint
                   ) =>
-                    c.priority ===
-                    "Urgent"
+                    complaint.status ===
+                    "Pending"
                 ).length
               }
-            </h2>
+            </h1>
           </div>
 
-          <div className="bg-yellow-50 rounded-[30px] p-6 shadow">
-            <h3>
-              Medium
+          {/* Solved */}
+          <div className="bg-white rounded-[35px] p-8 shadow">
+
+            <h3 className="text-gray-500 text-lg">
+              Solved
             </h3>
 
-            <h2 className="text-3xl font-bold">
+            <h1 className="text-5xl font-bold mt-4 text-green-600">
               {
                 complaints.filter(
                   (
-                    c
+                    complaint
                   ) =>
-                    c.priority ===
-                    "Medium"
+                    complaint.status ===
+                    "Solved"
                 ).length
               }
-            </h2>
-          </div>
-
-          <div className="bg-green-50 rounded-[30px] p-6 shadow">
-            <h3>
-              Not Urgent
-            </h3>
-
-            <h2 className="text-3xl font-bold">
-              {
-                complaints.filter(
-                  (
-                    c
-                  ) =>
-                    c.priority ===
-                    "Not Urgent"
-                ).length
-              }
-            </h2>
+            </h1>
           </div>
         </div>
 
