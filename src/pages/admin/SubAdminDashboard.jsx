@@ -1,8 +1,49 @@
+import {
+  useEffect,
+  useState,
+} from "react";
+
 import AdminSidebar from "../../components/admin/AdminSidebar";
-import AdminStatsCard from "../../components/admin/AdminStatsCard";
 import ComplaintTable from "../../components/admin/ComplaintTable";
 
+import {
+  getDepartmentComplaints,
+} from "../../services/firestoreComplaintService";
+
 export default function SubAdminDashboard() {
+  const [complaints, setComplaints] =
+    useState([]);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const adminData =
+    JSON.parse(
+      localStorage.getItem(
+        "adminData"
+      )
+    );
+
+  const fetchComplaints =
+    async () => {
+      try {
+        const data =
+          await getDepartmentComplaints(
+            adminData.department
+          );
+
+        setComplaints(data);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+  useEffect(() => {
+    fetchComplaints();
+  }, []);
+
   return (
     <div className="bg-background min-h-screen flex">
 
@@ -10,57 +51,35 @@ export default function SubAdminDashboard() {
 
       <main className="flex-1 lg:ml-[280px] p-8">
 
-        {/* Top */}
         <div className="mb-10">
 
           <h1 className="text-4xl font-bold">
             Welcome Back,
-            CSE Admin 👋
+            {
+              adminData.department
+            }{" "}
+            Admin 👋
           </h1>
 
           <p className="text-gray-500 mt-2">
-            Manage department
-            grievances efficiently.
+            Manage department grievances.
           </p>
         </div>
 
-        {/* Stats */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-
-          <AdminStatsCard
-            title="Total Complaints"
-            value="28"
-            color="text-primary"
+        {loading ? (
+          <p>
+            Loading...
+          </p>
+        ) : (
+          <ComplaintTable
+            complaints={
+              complaints
+            }
+            refreshComplaints={
+              fetchComplaints
+            }
           />
-
-          <AdminStatsCard
-            title="Urgent"
-            value="5"
-            color="text-red-500"
-          />
-
-          <AdminStatsCard
-            title="Under Review"
-            value="9"
-            color="text-blue-500"
-          />
-
-          <AdminStatsCard
-            title="Solved"
-            value="14"
-            color="text-green-500"
-          />
-        </div>
-
-        {/* Table */}
-        <div>
-
-          <h2 className="text-2xl font-bold mb-6">
-            Department Complaints
-          </h2>
-
-          <ComplaintTable />
-        </div>
+        )}
       </main>
     </div>
   );

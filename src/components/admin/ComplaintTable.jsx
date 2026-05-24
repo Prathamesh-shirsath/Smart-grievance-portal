@@ -1,31 +1,74 @@
-export default function ComplaintTable() {
-  const complaints = [
-    {
-      title:
-        "Fan Not Working",
-      priority:
-        "Not Urgent",
-      status:
-        "Under Review",
-      confidence:
-        "82%",
-      ticket:
-        "CMP2026-1001",
-    },
+import toast from "react-hot-toast";
 
-    {
-      title:
-        "Water Leakage",
-      priority:
-        "Urgent",
-      status:
-        "Pending",
-      confidence:
-        "96%",
-      ticket:
-        "CMP2026-1002",
-    },
-  ];
+import {
+  updateComplaintStatus,
+  markComplaintSolved,
+} from "../../services/firestoreComplaintService";
+
+
+
+/*import {
+  updateComplaintStatus,
+  deleteComplaint,
+} from "../../services/firestoreComplaintService";*/
+
+export default function ComplaintTable({
+  complaints,
+  refreshComplaints,
+}) {
+  const handleStatus =
+    async (
+      complaintId,
+      status
+    ) => {
+      try {
+        await updateComplaintStatus(
+          complaintId,
+          status
+        );
+
+        toast.success(
+          `Marked as ${status}`
+        );
+
+        refreshComplaints();
+      } catch (error) {
+        toast.error(
+          error.message
+        );
+      }
+    };
+
+  const handleSolve =
+    async (
+      complaintId
+    ) => {
+      const confirmDelete =
+        window.confirm(
+          "Mark complaint as solved and remove it?"
+        );
+
+      if (
+        !confirmDelete
+      )
+        return;
+
+      try {
+        await markComplaintSolved(
+          id
+        );
+
+        toast.success(
+          "Complaint Solved"
+        );
+
+        refreshComplaints();
+      } catch (error) {
+        toast.error(
+          error.message
+        );
+      }
+    };
 
   return (
     <div className="bg-white rounded-[35px] shadow-lg border border-gray-100 overflow-hidden">
@@ -51,11 +94,11 @@ export default function ComplaintTable() {
               </th>
 
               <th className="p-6">
-                AI Confidence
+                Ticket ID
               </th>
 
               <th className="p-6">
-                Ticket ID
+                Image
               </th>
 
               <th className="p-6">
@@ -68,18 +111,28 @@ export default function ComplaintTable() {
 
             {complaints.map(
               (
-                complaint,
-                index
+                complaint
               ) => (
                 <tr
-                  key={index}
+                  key={
+                    complaint.id
+                  }
                   className="border-t"
                 >
 
-                  <td className="p-6 font-medium">
-                    {
-                      complaint.title
-                    }
+                  <td className="p-6">
+
+                    <h3 className="font-semibold">
+                      {
+                        complaint.title
+                      }
+                    </h3>
+
+                    <p className="text-gray-500 text-sm">
+                      {
+                        complaint.description
+                      }
+                    </p>
                   </td>
 
                   <td className="p-6">
@@ -92,15 +145,24 @@ export default function ComplaintTable() {
                           : "bg-yellow-100 text-yellow-700"
                       }`}
                     >
-                      {
-                        complaint.priority
-                      }
+                      {complaint.priority ||
+                        "Pending ML"}
                     </span>
                   </td>
 
                   <td className="p-6">
 
-                    <span className="bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm">
+                    <span
+                      className={`px-4 py-2 rounded-full text-sm ${
+                        complaint.status ===
+                        "Pending"
+                          ? "bg-orange-100 text-orange-700"
+                          : complaint.status ===
+                            "Under Review"
+                          ? "bg-blue-100 text-blue-700"
+                          : "bg-green-100 text-green-700"
+                      }`}
+                    >
                       {
                         complaint.status
                       }
@@ -109,23 +171,53 @@ export default function ComplaintTable() {
 
                   <td className="p-6">
                     {
-                      complaint.confidence
+                      complaint.ticketId
                     }
                   </td>
 
                   <td className="p-6">
-                    {
-                      complaint.ticket
-                    }
+
+                    {complaint.imageUrl ? (
+                      <a
+                        href={
+                          complaint.imageUrl
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary underline"
+                      >
+                        View
+                      </a>
+                    ) : (
+                      "No Image"
+                    )}
                   </td>
 
-                  <td className="p-6 flex gap-3">
+                  <td className="p-6 flex gap-2 flex-wrap">
 
-                    <button className="bg-blue-100 text-blue-700 px-4 py-2 rounded-xl">
-                      View
-                    </button>
+                    {complaint.status !==
+                      "Under Review" && (
+                      <button
+                        onClick={() =>
+                          handleStatus(
+                            complaint.id,
+                            "Under Review"
+                          )
+                        }
+                        className="bg-blue-100 text-blue-700 px-4 py-2 rounded-xl"
+                      >
+                        Review
+                      </button>
+                    )}
 
-                    <button className="bg-green-100 text-green-700 px-4 py-2 rounded-xl">
+                    <button
+                      onClick={() =>
+                        handleSolve(
+                          complaint.id
+                        )
+                      }
+                      className="bg-green-100 text-green-700 px-4 py-2 rounded-xl"
+                    >
                       Solve
                     </button>
                   </td>
