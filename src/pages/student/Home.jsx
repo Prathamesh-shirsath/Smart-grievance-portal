@@ -225,75 +225,114 @@ export default function Home() {
             </Link>
           </div>
         ) : (
-          <div className="grid md:grid-cols-3 gap-6">
+          
 
-            {complaints.map(
-              (
-                complaint
-              ) => (
-                <div
-                  key={
-                    complaint.id
-                  }
-                  className="bg-white rounded-[35px] p-6 shadow hover:shadow-xl transition duration-300"
-                >
+                <div className="max-w-3xl mx-auto space-y-8">
 
-                  <div className="flex justify-between mb-4">
+                  {complaints.map(
+                    (complaint) => (
+                      <div
+                        key={complaint.id}
+                        className="bg-white rounded-[35px] shadow-lg overflow-hidden border border-gray-100"
+                      >
 
-                    <h3 className="font-bold text-lg">
-                      {
-                        complaint.title
-                      }
-                    </h3>
+                        {/* Image */}
+                        {complaint.imageUrl && (
+                          <img
+                            src={
+                              complaint.imageUrl
+                            }
+                            alt="complaint"
+                            className="w-full h-[380px] object-cover"
+                          />
+                        )}
 
-                    <span
-                      className={`px-4 py-2 rounded-full text-sm ${complaint.status ===
-                          "Solved"
-                          ? "bg-green-100 text-green-700"
-                          : complaint.status ===
-                            "Under Review"
-                            ? "bg-blue-100 text-blue-700"
-                            : "bg-orange-100 text-orange-700"
-                        }`}
-                    >
-                      {
-                        complaint.status
-                      }
-                    </span>
-                  </div>
+                        {/* Content */}
+                        <div className="p-6">
 
-                  {/* Image */}
-                  {complaint.imageUrl && (
-                    <img
-                      src={complaint.imageUrl}
-                      alt="complaint"
-                      className="w-full h-52 object-cover rounded-[24px] mb-4"
-                    />
+                          {/* Header */}
+                          <div className="flex justify-between items-start">
+
+                            <div>
+                              <h2 className="text-2xl font-bold">
+                                {
+                                  complaint.title
+                                }
+                              </h2>
+
+                              <p className="text-sm text-gray-500 mt-1">
+                                Department:
+                                {" "}
+                                {
+                                  complaint.department
+                                }
+                              </p>
+                            </div>
+
+                            <span
+                              className={`px-4 py-2 rounded-full text-sm ${complaint.status ===
+                                  "Solved"
+                                  ? "bg-green-100 text-green-700"
+                                  : complaint.status ===
+                                    "Under Review"
+                                    ? "bg-blue-100 text-blue-700"
+                                    : "bg-orange-100 text-orange-700"
+                                }`}
+                            >
+                              {
+                                complaint.status
+                              }
+                            </span>
+                          </div>
+
+                          {/* Description */}
+                          <p className="text-gray-600 mt-5 leading-7">
+                            {
+                              complaint.description
+                            }
+                          </p>
+
+                          {/* Admin Remark */}
+                          {complaint.adminRemark && (
+                            <div className="bg-green-50 border border-green-200 rounded-2xl p-4 mt-5">
+
+                              <h3 className="font-semibold text-green-700">
+                                Admin Remark
+                              </h3>
+
+                              <p className="text-gray-700 mt-2">
+                                {
+                                  complaint.adminRemark
+                                }
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Footer */}
+                          <div className="flex justify-between mt-6 text-sm text-gray-400 border-t pt-4">
+
+                            <span>
+                              🎫 Ticket:
+                              {" "}
+                              {
+                                complaint.ticketId
+                              }
+                            </span>
+
+                            <span>
+                              {
+                                complaint.createdAt
+                                  ?.toDate?.()
+                                  ?.toLocaleDateString()
+                              }
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )
                   )}
-
-                  {/* Description */}
-                  <p className="text-gray-500 text-sm line-clamp-3">
-                    {complaint.description}
-                  </p>
-
-                  <div className="flex justify-between items-center mt-6 text-sm text-gray-500">
-
-                    <span>
-                      {
-                        complaint.department
-                      }
-                    </span>
-
-                    <span>
-                      {
-                        complaint.ticketId
-                      }
-                    </span>
-                  </div>
                 </div>
-              )
-            )}
-          </div>
+        
         )}
       </section>
     </div>
