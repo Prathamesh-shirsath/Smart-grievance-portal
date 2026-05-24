@@ -352,3 +352,159 @@ export const deleteComplaint =
 
 export const getComplaintByTicket =
     trackComplaint;
+
+
+
+// =======================
+// SUB ADMIN
+// Department complaints
+// =======================
+
+export const getComplaintsByDepartment =
+    async (
+        department
+    ) => {
+        try {
+            const q = query(
+                collection(
+                    db,
+                    "complaints"
+                ),
+                where(
+                    "department",
+                    "==",
+                    department
+                )
+            );
+
+            const snapshot =
+                await getDocs(
+                    q
+                );
+
+            return snapshot.docs.map(
+                (doc) => ({
+                    id: doc.id,
+                    ...doc.data(),
+                })
+            );
+        } catch (error) {
+            throw error;
+        }
+    };
+
+// =======================
+// RESOLVED
+// =======================
+
+export const getResolvedComplaints =
+    async () => {
+        try {
+            const q = query(
+                collection(
+                    db,
+                    "complaints"
+                ),
+                where(
+                    "status",
+                    "==",
+                    "Solved"
+                )
+            );
+
+            const snapshot =
+                await getDocs(
+                    q
+                );
+
+            return snapshot.docs.map(
+                (doc) => ({
+                    id: doc.id,
+                    ...doc.data(),
+                })
+            );
+        } catch (error) {
+            throw error;
+        }
+    };
+
+
+
+// =======================
+// URGENT COMPLAINTS
+// SUPER ADMIN
+// =======================
+
+export const getUrgentComplaints =
+    async () => {
+        try {
+            const q = query(
+                collection(
+                    db,
+                    "complaints"
+                ),
+                where(
+                    "priority",
+                    "==",
+                    "Urgent"
+                )
+            );
+
+            const snapshot =
+                await getDocs(
+                    q
+                );
+
+            return snapshot.docs.map(
+                (doc) => ({
+                    id: doc.id,
+                    ...doc.data(),
+                })
+            );
+        } catch (error) {
+            throw error;
+        }
+    };
+
+// =======================
+// URGENT COMPLAINTS
+// DEPARTMENT WISE
+// =======================
+
+export const getDepartmentUrgentComplaints =
+    async (
+        department
+    ) => {
+        try {
+            const q = query(
+                collection(
+                    db,
+                    "complaints"
+                ),
+                where(
+                    "department",
+                    "==",
+                    department
+                ),
+                where(
+                    "priority",
+                    "==",
+                    "Urgent"
+                )
+            );
+
+            const snapshot =
+                await getDocs(
+                    q
+                );
+
+            return snapshot.docs.map(
+                (doc) => ({
+                    id: doc.id,
+                    ...doc.data(),
+                })
+            );
+        } catch (error) {
+            throw error;
+        }
+    };

@@ -2,14 +2,139 @@ import {
   LayoutDashboard,
   FileText,
   AlertTriangle,
-  CircleCheckBig,
+  CheckCircle,
   Settings,
   LogOut,
 } from "lucide-react";
 
+import {
+  NavLink,
+  useNavigate,
+} from "react-router-dom";
+
 export default function AdminSidebar() {
+  const navigate =
+    useNavigate();
+
+  const admin =
+    JSON.parse(
+      localStorage.getItem(
+        "adminData"
+      )
+    );
+
+  const isSuperAdmin =
+    admin?.role ===
+    "super_admin";
+
+  const sidebarItems =
+    isSuperAdmin
+      ? [
+        {
+          name:
+            "Dashboard",
+          path:
+            "/super-admin/dashboard",
+          icon:
+            LayoutDashboard,
+        },
+
+        {
+          name:
+            "Department Complaints",
+          path:
+            "/super-admin/complaints",
+          icon:
+            FileText,
+        },
+
+        {
+          name:
+            "Urgent Complaints",
+          path:
+            "/super-admin/urgent",
+          icon:
+            AlertTriangle,
+        },
+
+        {
+          name:
+            "Resolved Complaints",
+          path:
+            "/super-admin/resolved",
+          icon:
+            CheckCircle,
+        },
+
+        {
+          name:
+            "Settings",
+          path:
+            "/super-admin/settings",
+          icon:
+            Settings,
+        },
+      ]
+      : [
+        {
+          name:
+            "Dashboard",
+          path:
+            "/admin/dashboard",
+          icon:
+            LayoutDashboard,
+        },
+
+        {
+          name:
+            "Department Complaints",
+          path:
+            "/admin/complaints",
+          icon:
+            FileText,
+        },
+
+        {
+          name:
+            "Urgent Complaints",
+          path:
+            "/admin/urgent",
+          icon:
+            AlertTriangle,
+        },
+
+        {
+          name:
+            "Resolved Complaints",
+          path:
+            "/admin/resolved",
+          icon:
+            CheckCircle,
+        },
+
+        {
+          name:
+            "Settings",
+          path:
+            "/admin/settings",
+          icon:
+            Settings,
+        },
+      ];
+
+  const logout =
+    () => {
+      localStorage.removeItem(
+        "adminData"
+      );
+
+      navigate(
+        "/"
+      );
+    };
+
   return (
-    <aside className="w-[280px] h-screen bg-white border-r border-gray-200 fixed left-0 top-0 p-6 hidden lg:block">
+    <aside className="fixed left-0 top-0 w-[280px] h-screen bg-white shadow-xl border-r p-6 flex flex-col">
 
       {/* Logo */}
       <div className="mb-10">
@@ -18,64 +143,63 @@ export default function AdminSidebar() {
           Smart Portal
         </h1>
 
-        <p className="text-sm text-gray-500 mt-1">
-          CSE Admin Panel
+        <p className="text-gray-500 text-sm mt-1">
+          {admin?.role ===
+            "super_admin"
+            ? "Super Admin"
+            : `${admin?.department} Admin`}
         </p>
       </div>
 
       {/* Menu */}
-      <nav className="space-y-3">
+      <nav className="flex-1 space-y-2">
 
-        <SidebarItem
-          icon={<LayoutDashboard size={20} />}
-          title="Dashboard"
-          active
-        />
+        {sidebarItems.map(
+          (item) => {
+            const Icon =
+              item.icon;
 
-        <SidebarItem
-          icon={<FileText size={20} />}
-          title="Department Complaints"
-        />
+            return (
+              <NavLink
+                key={
+                  item.name
+                }
+                to={
+                  item.path
+                }
+                className={({
+                  isActive,
+                }) =>
+                  `flex items-center gap-4 p-4 rounded-2xl transition duration-300 ${isActive
+                    ? "bg-primary text-white shadow-lg"
+                    : "hover:bg-gray-100 text-gray-700"
+                  }`
+                }
+              >
+                <Icon
+                  size={22}
+                />
 
-        <SidebarItem
-          icon={<AlertTriangle size={20} />}
-          title="Urgent Complaints"
-        />
-
-        <SidebarItem
-          icon={<CircleCheckBig size={20} />}
-          title="Resolved Complaints"
-        />
-
-        <SidebarItem
-          icon={<Settings size={20} />}
-          title="Settings"
-        />
-
-        <SidebarItem
-          icon={<LogOut size={20} />}
-          title="Logout"
-        />
+                {
+                  item.name
+                }
+              </NavLink>
+            );
+          }
+        )}
       </nav>
-    </aside>
-  );
-}
 
-function SidebarItem({
-  icon,
-  title,
-  active,
-}) {
-  return (
-    <button
-      className={`w-full flex items-center gap-3 px-5 py-4 rounded-2xl transition duration-300 ${
-        active
-          ? "bg-primary text-white shadow-lg"
-          : "hover:bg-gray-100 text-gray-700"
-      }`}
-    >
-      {icon}
-      {title}
-    </button>
+      {/* Logout */}
+      <button
+        onClick={logout}
+        className="flex items-center gap-4 p-4 rounded-2xl hover:bg-red-50 text-red-500 transition"
+      >
+        <LogOut
+          size={22}
+        />
+
+        Logout
+      </button>
+    </aside>
   );
 }

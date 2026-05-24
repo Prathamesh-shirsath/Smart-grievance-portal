@@ -1,90 +1,84 @@
-import Navbar from "../../components/common/Navbar";
-import StatsCard from "../../components/common/StatsCard";
-import ComplaintCard from "../../components/student/ComplaintCard";
-import { complaints } from "../../data/complaints";
-
-import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  Shield,
-  FileText,
-  CircleCheckBig,
-  ShieldCheck,
-} from "lucide-react";
-
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import Navbar from "../../components/common/Navbar";
+
+import {
+  getRecentComplaints,
+} from "../../services/firestoreComplaintService";
 
 export default function Home() {
+  const [complaints, setComplaints] =
+    useState([]);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  useEffect(() => {
+    fetchComplaints();
+  }, []);
+
+  const fetchComplaints =
+    async () => {
+      try {
+        const data =
+          await getRecentComplaints();
+
+        setComplaints(data);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
   return (
-    <div className="bg-background min-h-screen">
+    <div className="bg-[#F8FAFC] min-h-screen">
 
       {/* Navbar */}
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden">
+      <section className="custom-container py-16">
 
-        {/* Background Effects */}
-        <div className="absolute top-0 left-0 w-[400px] h-[400px] bg-blue-200 rounded-full blur-[120px] opacity-30" />
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
 
-        <div className="absolute top-20 right-0 w-[300px] h-[300px] bg-blue-100 rounded-full blur-[100px] opacity-30" />
+          {/* Left */}
+          <div>
 
-        <div className="custom-container py-20 grid lg:grid-cols-2 gap-14 items-center">
+            <span className="bg-blue-100 text-primary px-5 py-2 rounded-full text-sm font-medium">
+              100% Anonymous
+            </span>
 
-          {/* Left Side */}
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-
-            {/* Trust Badges */}
-            <div className="flex flex-wrap gap-3 mb-8">
-
-              <span className="bg-white shadow-sm border border-gray-200 px-4 py-2 rounded-full text-sm flex items-center gap-2">
-                <Shield
-                  size={16}
-                  className="text-primary"
-                />
-                100% Anonymous
-              </span>
-
-              <span className="bg-white shadow-sm border border-gray-200 px-4 py-2 rounded-full text-sm">
-                Safe Reporting
-              </span>
-
-              <span className="bg-white shadow-sm border border-gray-200 px-4 py-2 rounded-full text-sm">
-                Department Based Resolution
-              </span>
-            </div>
-
-            {/* Heading */}
-            <h1 className="text-5xl lg:text-6xl font-bold leading-tight text-gray-900">
-
+            <h1 className="text-5xl md:text-6xl font-bold mt-6 leading-tight text-gray-900">
               Your Voice Matters —
-              <span className="text-primary block mt-2">
+              <span className="text-primary">
+                {" "}
                 Report Issues
-                Anonymously
-              </span>
+              </span>{" "}
+              Anonymously
             </h1>
 
-            <p className="text-gray-600 mt-6 text-lg leading-relaxed max-w-xl">
-              Submit complaints safely and
-              anonymously. Your issue will
-              directly reach the concerned
-              department for faster
+            <p className="text-gray-500 text-lg mt-6 leading-8">
+              Raise complaints safely
+              without revealing your
+              identity. Faster
+              department-based issue
               resolution.
             </p>
 
-            {/* CTA Buttons */}
-            <div className="flex flex-wrap gap-4 mt-8">
+            {/* CTA */}
+            <div className="flex flex-wrap gap-4 mt-10">
 
               <Link
                 to="/add-complaint"
                 className="bg-primary hover:bg-blue-700 text-white px-8 py-4 rounded-2xl shadow-xl transition duration-300 flex items-center gap-2"
               >
                 List Complaint
-                <ArrowRight size={18} />
+                <ArrowRight
+                  size={18}
+                />
               </Link>
 
               <Link
@@ -93,189 +87,215 @@ export default function Home() {
               >
                 Track Complaint
               </Link>
-
-              
             </div>
-          </motion.div>
 
-          {/* Right Side */}
-          <motion.div
-            initial={{
-              opacity: 0,
-              scale: 0.9,
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-            }}
-            transition={{
-              duration: 0.8,
-            }}
-            className="relative"
-          >
+            {/* Trust badges */}
+            <div className="flex flex-wrap gap-3 mt-10">
 
-            <div className="glass-card rounded-[40px] p-8 relative overflow-hidden">
+              <span className="bg-white shadow px-5 py-3 rounded-2xl text-sm">
+                🔒 Safe Reporting
+              </span>
 
-              <div className="absolute top-0 right-0 bg-primary/10 w-40 h-40 rounded-full blur-3xl" />
+              <span className="bg-white shadow px-5 py-3 rounded-2xl text-sm">
+                🏢 Department Based
+              </span>
 
-              <div className="space-y-5 relative z-10">
-
-                <div className="bg-white rounded-3xl p-5 shadow-sm flex items-center justify-between">
-
-                  <div>
-                    <h3 className="font-semibold">
-                      Water Leakage Issue
-                    </h3>
-
-                    <p className="text-sm text-gray-500">
-                      Boys Hostel
-                    </p>
-                  </div>
-
-                  <span className="bg-orange-100 text-orange-600 px-4 py-2 rounded-full text-sm">
-                    Pending
-                  </span>
-                </div>
-
-                <div className="bg-white rounded-3xl p-5 shadow-sm flex items-center justify-between">
-
-                  <div>
-                    <h3 className="font-semibold">
-                      Fan Not Working
-                    </h3>
-
-                    <p className="text-sm text-gray-500">
-                      ECE Department
-                    </p>
-                  </div>
-
-                  <span className="bg-blue-100 text-blue-600 px-4 py-2 rounded-full text-sm">
-                    Under Review
-                  </span>
-                </div>
-
-                <div className="bg-white rounded-3xl p-5 shadow-sm flex items-center justify-between">
-
-                  <div>
-                    <h3 className="font-semibold">
-                      Classroom Cleaning
-                    </h3>
-
-                    <p className="text-sm text-gray-500">
-                      CSE Department
-                    </p>
-                  </div>
-
-                  <span className="bg-green-100 text-green-600 px-4 py-2 rounded-full text-sm">
-                    Solved
-                  </span>
-                </div>
-              </div>
+              <span className="bg-white shadow px-5 py-3 rounded-2xl text-sm">
+                🙈 Anonymous
+              </span>
             </div>
-          </motion.div>
+          </div>
+
+          {/* Right */}
+          <div className="flex justify-center">
+
+            <img
+              src="https://illustrations.popsy.co/blue/digital-nomad.svg"
+              alt="illustration"
+              className="w-full max-w-lg"
+            />
+          </div>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="custom-container py-12">
+      {/* Quick Stats */}
+      <section className="custom-container pb-14">
+
         <div className="grid md:grid-cols-3 gap-6">
 
-          <StatsCard
-            title="Total Complaints"
-            value="128"
-            color="text-primary"
-          />
+          <div className="bg-white rounded-[35px] p-8 shadow hover:shadow-xl transition">
 
-          <StatsCard
-            title="Under Review"
-            value="42"
-            color="text-review"
-          />
+            <h3 className="text-gray-500">
+              Total Complaints
+            </h3>
 
-          <StatsCard
-            title="Solved Complaints"
-            value="86"
-            color="text-success"
-          />
+            <h2 className="text-4xl font-bold mt-3">
+              {
+                complaints.length
+              }
+            </h2>
+          </div>
+
+          <div className="bg-white rounded-[35px] p-8 shadow hover:shadow-xl transition">
+
+            <h3 className="text-gray-500">
+              Under Review
+            </h3>
+
+            <h2 className="text-4xl font-bold mt-3 text-blue-600">
+              {
+                complaints.filter(
+                  (
+                    c
+                  ) =>
+                    c.status ===
+                    "Under Review"
+                ).length
+              }
+            </h2>
+          </div>
+
+          <div className="bg-white rounded-[35px] p-8 shadow hover:shadow-xl transition">
+
+            <h3 className="text-gray-500">
+              Solved Complaints
+            </h3>
+
+            <h2 className="text-4xl font-bold mt-3 text-green-600">
+              {
+                complaints.filter(
+                  (
+                    c
+                  ) =>
+                    c.status ===
+                    "Solved"
+                ).length
+              }
+            </h2>
+          </div>
         </div>
       </section>
 
       {/* Recent Complaints */}
-      <section className="custom-container py-10">
+      <section className="custom-container pb-20">
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
+        <div className="flex justify-between items-center mb-8">
 
-          <div>
-            <h2 className="text-3xl font-bold">
-              Recent Complaints
-            </h2>
+          <h2 className="text-3xl font-bold">
+            Recent Complaints
+          </h2>
 
-            <p className="text-gray-500 mt-2">
-              Track recent grievance updates.
-            </p>
-          </div>
-
-          {/* Filters */}
-          <div className="flex gap-3 mt-5 md:mt-0 overflow-x-auto">
-
-            <button className="bg-primary text-white px-5 py-2 rounded-full">
-              All
-            </button>
-
-            <button className="bg-white border border-gray-300 px-5 py-2 rounded-full">
-              Pending
-            </button>
-
-            <button className="bg-white border border-gray-300 px-5 py-2 rounded-full">
-              Under Review
-            </button>
-
-            <button className="bg-white border border-gray-300 px-5 py-2 rounded-full">
-              Solved
-            </button>
-          </div>
+          <Link
+            to="/complaints"
+            className="text-primary font-medium"
+          >
+            View All →
+          </Link>
         </div>
 
-        <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6">
-          {complaints.map((complaint) => (
-            <ComplaintCard
-              key={complaint.id}
-              complaint={complaint}
+        {loading ? (
+          <div className="text-center py-20">
+            Loading complaints...
+          </div>
+        ) : complaints.length ===
+          0 ? (
+          <div className="bg-white rounded-[35px] p-14 text-center shadow">
+
+            <img
+              src="https://illustrations.popsy.co/gray/taking-notes.svg"
+              alt=""
+              className="w-60 mx-auto mb-5"
             />
-          ))}
-        </div>
-      </section>
 
-      {/* Floating Button */}
-      <Link
-        to="/add-complaint"
-        className="fixed bottom-8 right-8 bg-primary hover:bg-blue-700 shadow-2xl text-white px-6 py-4 rounded-full transition-all duration-300 flex items-center gap-2 z-50"
-      >
-        <FileText size={20} />
-        List Complaint
-      </Link>
-
-      {/* Footer */}
-      <footer className="mt-20 border-t border-gray-200 bg-white">
-        <div className="custom-container py-10 flex flex-col md:flex-row items-center justify-between gap-5">
-
-          <div>
-            <h3 className="font-semibold text-lg">
-              Smart Anonymous
-              Grievance Portal
+            <h3 className="text-2xl font-bold">
+              No complaints available
+              yet
             </h3>
 
-            <p className="text-gray-500 text-sm mt-1">
-              Anonymous student privacy protected.
+            <p className="text-gray-500 mt-2">
+              Be the first to report
+              an issue.
             </p>
-          </div>
 
-          <div className="flex items-center gap-2 text-success font-medium">
-            <CircleCheckBig size={18} />
-            Safe & Anonymous Reporting
+            <Link
+              to="/add-complaint"
+              className="inline-block mt-6 bg-primary text-white px-8 py-4 rounded-2xl"
+            >
+              Report Complaint
+            </Link>
           </div>
-        </div>
-      </footer>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-6">
+
+            {complaints.map(
+              (
+                complaint
+              ) => (
+                <div
+                  key={
+                    complaint.id
+                  }
+                  className="bg-white rounded-[35px] p-6 shadow hover:shadow-xl transition duration-300"
+                >
+
+                  <div className="flex justify-between mb-4">
+
+                    <h3 className="font-bold text-lg">
+                      {
+                        complaint.title
+                      }
+                    </h3>
+
+                    <span
+                      className={`px-4 py-2 rounded-full text-sm ${complaint.status ===
+                          "Solved"
+                          ? "bg-green-100 text-green-700"
+                          : complaint.status ===
+                            "Under Review"
+                            ? "bg-blue-100 text-blue-700"
+                            : "bg-orange-100 text-orange-700"
+                        }`}
+                    >
+                      {
+                        complaint.status
+                      }
+                    </span>
+                  </div>
+
+                  {/* Image */}
+                  {complaint.imageUrl && (
+                    <img
+                      src={complaint.imageUrl}
+                      alt="complaint"
+                      className="w-full h-52 object-cover rounded-[24px] mb-4"
+                    />
+                  )}
+
+                  {/* Description */}
+                  <p className="text-gray-500 text-sm line-clamp-3">
+                    {complaint.description}
+                  </p>
+
+                  <div className="flex justify-between items-center mt-6 text-sm text-gray-500">
+
+                    <span>
+                      {
+                        complaint.department
+                      }
+                    </span>
+
+                    <span>
+                      {
+                        complaint.ticketId
+                      }
+                    </span>
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

@@ -1,6 +1,13 @@
 import Navbar from "../../components/common/Navbar";
 import { classifyComplaint } from "../../utils/classifyComplaint";
 
+import { getPriority } from "../../utils/getPriority";
+
+import {
+  predictPriority,
+} from "../../ml/priorityModel";
+
+
 import {
   Upload,
   ShieldCheck,
@@ -107,7 +114,15 @@ export default function AddComplaint() {
       }
 
       // Auto-classify priority level based on text details via Naive Bayes 
-      const priority = classifyComplaint(formData.description);
+      //const priority = classifyComplaint(formData.description);
+
+
+      const priority =
+        predictPriority(
+          `${formData.title}
+     ${formData.description}`
+        );
+
 
       // Save complaint details to your data service layer
       await submitComplaint({

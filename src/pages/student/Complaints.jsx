@@ -1,168 +1,237 @@
-import Navbar from "../../components/common/Navbar";
-import ComplaintCard from "../../components/student/ComplaintCard";
-import { complaints } from "../../data/complaints";
+import { useEffect, useState } from "react";
 
-import { Search, Filter } from "lucide-react";
-import { useState } from "react";
+import Navbar from "../../components/common/Navbar";
+
+import {
+  getAllComplaints,
+} from "../../services/firestoreComplaintService";
 
 export default function Complaints() {
-  const [search, setSearch] =
-    useState("");
+  const [complaints, setComplaints] =
+    useState([]);
+
+  const [loading, setLoading] =
+    useState(true);
 
   const [filter, setFilter] =
     useState("All");
 
-  // filter logic
+  const [search, setSearch] =
+    useState("");
+
+  useEffect(() => {
+    fetchComplaints();
+  }, []);
+
+  const fetchComplaints =
+    async () => {
+      try {
+        const data =
+          await getAllComplaints();
+
+        setComplaints(data);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+  // Filter Logic
   const filteredComplaints =
-    complaints.filter((complaint) => {
-      const matchesSearch =
-        complaint.title
-          .toLowerCase()
-          .includes(
-            search.toLowerCase()
-          );
+    complaints.filter(
+      (complaint) => {
+        const matchesStatus =
+          filter === "All"
+            ? true
+            : complaint.status ===
+            filter;
 
-      const matchesFilter =
-        filter === "All"
-          ? true
-          : complaint.status === filter;
+        const matchesSearch =
+          complaint.title
+            .toLowerCase()
+            .includes(
+              search.toLowerCase()
+            ) ||
+          complaint.description
+            .toLowerCase()
+            .includes(
+              search.toLowerCase()
+            );
 
-      return (
-        matchesSearch &&
-        matchesFilter
-      );
-    });
+        return (
+          matchesStatus &&
+          matchesSearch
+        );
+      }
+    );
 
   return (
-    <div className="bg-background min-h-screen">
+    <div className="bg-[#F8FAFC] min-h-screen">
 
       <Navbar />
 
-      <section className="py-16">
+      <section className="custom-container py-14">
 
-        <div className="custom-container">
+        {/* Heading */}
+        <div className="mb-10 text-center">
 
-          {/* Heading */}
-          <div className="text-center mb-14">
+          <h1 className="text-5xl font-bold text-gray-900">
+            Complaints
+          </h1>
 
-            <h1 className="text-5xl font-bold text-gray-900">
-              Complaint List
-            </h1>
+          <p className="text-gray-500 mt-4 text-lg">
+            Track public grievance
+            activity and issue
+            resolution updates.
+          </p>
+        </div>
 
-            <p className="text-gray-500 mt-4 text-lg">
-              View recently reported
-              complaints and their
-              progress.
-            </p>
-          </div>
+        {/* Search */}
+        <div className="mb-8">
 
-          {/* Search + Filter */}
-          <div className="glass-card rounded-[35px] p-6 mb-10">
+          <input
+            type="text"
+            placeholder="Search complaints..."
+            value={search}
+            onChange={(e) =>
+              setSearch(
+                e.target.value
+              )
+            }
+            className="w-full bg-white border border-gray-200 rounded-[24px] p-5 outline-none focus:ring-2 focus:ring-primary shadow-sm"
+          />
+        </div>
 
-            <div className="flex flex-col lg:flex-row gap-5 items-center justify-between">
+        {/* Filters */}
+        <div className="flex flex-wrap gap-3 mb-10">
 
-              {/* Search */}
-              <div className="relative w-full lg:w-[420px]">
-
-                <Search
-                  className="absolute left-5 top-5 text-gray-400"
-                  size={20}
-                />
-
-                <input
-                  type="text"
-                  placeholder="Search complaints..."
-                  value={search}
-                  onChange={(e) =>
-                    setSearch(
-                      e.target.value
-                    )
-                  }
-                  className="w-full border border-gray-300 rounded-2xl py-4 pl-14 pr-5 outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-
-              {/* Filters */}
-              <div className="flex gap-3 flex-wrap">
-
-                {[
-                  "All",
-                  "Pending",
-                  "Under Review",
-                  "Solved",
-                ].map((status) => (
-                  <button
-                    key={status}
-                    onClick={() =>
-                      setFilter(status)
-                    }
-                    className={`px-5 py-3 rounded-full font-medium transition duration-300 ${
-                      filter === status
-                        ? "bg-primary text-white shadow-lg"
-                        : "bg-white border border-gray-300 hover:shadow-md"
-                    }`}
-                  >
-                    {status}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Results Count */}
-          <div className="flex items-center gap-2 mb-8 text-gray-500">
-
-            <Filter size={18} />
-
-            <p>
-              Showing{" "}
-              <span className="font-semibold text-black">
-                {
-                  filteredComplaints.length
+          {[
+            "All",
+            "Pending",
+            "Under Review",
+            "Solved",
+          ].map(
+            (item) => (
+              <button
+                key={item}
+                onClick={() =>
+                  setFilter(
+                    item
+                  )
                 }
-              </span>{" "}
-              complaints
-            </p>
-          </div>
-
-          {/* Complaint Grid */}
-          {filteredComplaints.length >
-          0 ? (
-            <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6">
-
-              {filteredComplaints.map(
-                (complaint) => (
-                  <ComplaintCard
-                    key={
-                      complaint.id
-                    }
-                    complaint={
-                      complaint
-                    }
-                  />
-                )
-              )}
-            </div>
-          ) : (
-            <div className="bg-white rounded-[40px] shadow-lg p-16 text-center border border-gray-100">
-
-              <img
-                src="https://cdn-icons-png.flaticon.com/512/7486/7486740.png"
-                alt="No complaints"
-                className="w-40 mx-auto mb-6"
-              />
-
-              <h2 className="text-3xl font-bold text-gray-800">
-                No complaints found
-              </h2>
-
-              <p className="text-gray-500 mt-4">
-                Try changing search
-                or filter options.
-              </p>
-            </div>
+                className={`px-6 py-3 rounded-2xl transition duration-300 ${filter ===
+                    item
+                    ? "bg-primary text-white shadow-lg"
+                    : "bg-white border border-gray-300 hover:shadow"
+                  }`}
+              >
+                {item}
+              </button>
+            )
           )}
         </div>
+
+        {/* Loading */}
+        {loading ? (
+          <div className="text-center py-20 text-lg">
+            Loading complaints...
+          </div>
+        ) : filteredComplaints.length ===
+          0 ? (
+          // Empty State
+          <div className="bg-white rounded-[40px] p-16 shadow text-center">
+
+            <img
+              src="https://illustrations.popsy.co/gray/taking-notes.svg"
+              alt=""
+              className="w-60 mx-auto mb-5"
+            />
+
+            <h2 className="text-3xl font-bold">
+              No complaints found
+            </h2>
+
+            <p className="text-gray-500 mt-3">
+              Try changing filters
+              or search terms.
+            </p>
+          </div>
+        ) : (
+          // Complaint Cards
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            {filteredComplaints.map(
+              (
+                complaint
+              ) => (
+                <div
+                  key={
+                    complaint.id
+                  }
+                  className="bg-white rounded-[35px] p-6 shadow hover:shadow-xl transition duration-300"
+                >
+
+                  {/* Header */}
+                  <div className="flex justify-between items-start mb-4">
+
+                    <h3 className="font-bold text-lg text-gray-900">
+                      {
+                        complaint.title
+                      }
+                    </h3>
+
+                    <span
+                      className={`px-4 py-2 rounded-full text-sm whitespace-nowrap ${complaint.status ===
+                          "Solved"
+                          ? "bg-green-100 text-green-700"
+                          : complaint.status ===
+                            "Under Review"
+                            ? "bg-blue-100 text-blue-700"
+                            : "bg-orange-100 text-orange-700"
+                        }`}
+                    >
+                      {
+                        complaint.status
+                      }
+                    </span>
+                  </div>
+
+                  {/* Description */}
+                  {/* Complaint Image */}
+                  {complaint.imageUrl && (
+                    <img
+                      src={complaint.imageUrl}
+                      alt="complaint"
+                      className="w-full h-56 object-cover rounded-[24px] mb-4"
+                    />
+                  )}
+
+                  {/* Description */}
+                  <p className="text-gray-500 line-clamp-3 text-sm">
+                    {complaint.description}
+                  </p>
+
+                  {/* Footer */}
+                  <div className="mt-6 border-t pt-4 flex justify-between items-center text-sm text-gray-500">
+
+                    <span className="bg-gray-100 px-4 py-2 rounded-xl">
+                      {
+                        complaint.department
+                      }
+                    </span>
+
+                    <span className="font-medium">
+                      {
+                        complaint.ticketId
+                      }
+                    </span>
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        )}
       </section>
     </div>
   );
